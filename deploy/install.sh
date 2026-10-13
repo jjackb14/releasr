@@ -50,7 +50,7 @@ set -Eeuo pipefail
 # Which release this script belongs to. Each release's copy of this script has its own version
 # written here, so it always downloads the files of that same release and never mixes versions.
 # A copy that still says "dev" did not come from a release, and refuses to run.
-VERSION=${VERSION:-v0.1.1}
+VERSION=${VERSION:-v0.1.2}
 REPO=jjackb14/homelab-panel-releases
 RELEASE_BASE=https://github.com/$REPO/releases/download/$VERSION
 # The panel itself: one program file, built for 64-bit Intel/AMD Linux.
@@ -604,7 +604,7 @@ install_packages() {
 #   /opt/homelab-panel/                      the program and its third-party license notices
 #   /etc/homelab-panel/.env                  settings (see panel.env.example)
 #   /etc/systemd/system/homelab-panel.service how the system runs it
-#   /usr/local/bin/homelab-panel-update      the update helper
+#   /usr/sbin/homelab-panel-update           the update helper
 #   /var/lib/homelab-panel/                  the panel's data: its database and job logs
 layout() {
   msg_info "Installing homelab-panel $VERSION"
@@ -618,7 +618,7 @@ layout() {
   pct push "$CTID" "$DL/$ASSET" /opt/homelab-panel/homelab-panel --perms 0755
   pct push "$CTID" "$DL/THIRD-PARTY-NOTICES" /opt/homelab-panel/THIRD-PARTY-NOTICES --perms 0644
   pct push "$CTID" "$DL/homelab-panel.service" /etc/systemd/system/homelab-panel.service
-  pct push "$CTID" "$DL/update.sh" /usr/local/bin/homelab-panel-update --perms 0755
+  pct push "$CTID" "$DL/update.sh" /usr/sbin/homelab-panel-update --perms 0755
   pct push "$CTID" "$DL/panel.env.example" /etc/homelab-panel/.env --perms 0640 --group homelab-panel
   # Tell the panel which container it lives in. When you upgrade several things at once it then
   # does its own container and node last, and it warns you before restarting either.
@@ -771,7 +771,7 @@ start() {
   msg_ok "homelab-panel is running"
   echo "${TAB}LAN:       ${BL}http://${ip:-<ct-ip>}:8420${CL}"
   [ "$var_tailscale" != yes ] || echo "${TAB}Tailscale: ${BL}http://$var_hostname:8420${CL}"
-  echo "${TAB}Update:    pct exec $CTID -- homelab-panel-update"
+  echo "${TAB}Update:    pct exec $CTID homelab-panel-update"
 }
 
 # The whole install, in order. Everything that only asks questions comes first; nothing on your

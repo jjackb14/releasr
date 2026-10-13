@@ -5,11 +5,14 @@
 #
 # Updates the panel to a newer release (or an older one, if you want to go back), and restarts
 # it. The installer puts this script in the panel's container as
-# /usr/local/bin/homelab-panel-update. Run it as root inside the container, or from the Proxmox
+# /usr/sbin/homelab-panel-update. Run it as root inside the container, or from the Proxmox
 # node that hosts it:
 #
-#   pct exec <ctid> -- homelab-panel-update            the newest release
-#   pct exec <ctid> -- homelab-panel-update v0.2.0     a particular release
+#   pct exec <ctid> homelab-panel-update           the newest release
+#   pct exec <ctid> homelab-panel-update v0.2.0    a particular release
+#
+# (It lives in /usr/sbin because pct exec only looks in /sbin, /bin, /usr/sbin and /usr/bin.
+# Releases before v0.1.2 put it in /usr/local/bin; running it once from there moves it.)
 #
 # What it does:
 #
@@ -32,7 +35,8 @@ ASSET=homelab-panel-x86_64-unknown-linux-gnu
 # Where the panel's files are. (The project's tests point these at a scratch folder.)
 DIR=${DIR:-/opt/homelab-panel}
 UNIT_DIR=${UNIT_DIR:-/etc/systemd/system}
-HELPER=${HELPER:-/usr/local/bin/homelab-panel-update}
+HELPER=${HELPER:-/usr/sbin/homelab-panel-update}
+LEGACY_HELPER=${LEGACY_HELPER:-/usr/local/bin/homelab-panel-update}
 ENV_FILE=${ENV_FILE:-/etc/homelab-panel/.env}
 BIN=$DIR/homelab-panel
 UNIT=$UNIT_DIR/homelab-panel.service
@@ -67,6 +71,15 @@ for f in "$ASSET" homelab-panel.service update.sh THIRD-PARTY-NOTICES; do
     exit 1
   fi
 done
+
+# Move a helper left in /usr/local/bin by an older release, even when nothing else changes, so the
+# short `pct exec <ctid> homelab-panel-update` works from then on. (Deleting this script while
+# it runs is safe: the shell keeps the open file until it exits.)
+if [ -f "$LEGACY_HELPER" ]; then
+  install -m 0755 "$TMP/update.sh" "$HELPER"
+  rm -f "$LEGACY_HELPER"
+  echo "==> moved the updater to $HELPER"
+fi
 
 # Whether two files are identical (and the second one exists).
 same() { [ -f "$2" ] && cmp -s "$1" "$2"; }

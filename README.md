@@ -101,11 +101,13 @@ Open it, sign in with the password you chose, and go to **Settings**: every node
 From the shell of the node that hosts the panel's container:
 
 ```sh
-pct exec <ctid> -- homelab-panel-update            # the newest release
-pct exec <ctid> -- homelab-panel-update v0.1.0     # a particular release, including an older one
+pct exec <ctid> homelab-panel-update           # the newest release
+pct exec <ctid> homelab-panel-update v0.1.2    # a particular release, including an older one
 ```
 
-Replace `<ctid>` with the panel container's ID. The updater checks every download, keeps the
+Replace `<ctid>` with the panel container's ID. If you installed before v0.1.2 and that says
+"not found", type the whole path once, `pct exec <ctid> -- /usr/local/bin/homelab-panel-update`:
+it moves itself to where the short command finds it. The updater checks every download, keeps the
 current version, and if the new version doesn't start within 20 seconds it puts the old one back
 automatically. Your settings, password and history are never touched.
 
