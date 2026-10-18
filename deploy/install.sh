@@ -50,7 +50,7 @@ set -Eeuo pipefail
 # Which release this script belongs to. Each release's copy of this script has its own version
 # written here, so it always downloads the files of that same release and never mixes versions.
 # A copy that still says "dev" did not come from a release, and refuses to run.
-VERSION=${VERSION:-v0.1.2}
+VERSION=${VERSION:-v0.1.3}
 REPO=jjackb14/homelab-panel-releases
 RELEASE_BASE=https://github.com/$REPO/releases/download/$VERSION
 # The panel itself: one program file, built for 64-bit Intel/AMD Linux.

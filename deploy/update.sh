@@ -113,7 +113,9 @@ systemctl restart homelab-panel || true
 # so this catches that too. Going back restores the previous program only; the service file and
 # this script from a newer release work with the program from the release before it.
 i=0
-until curl -fsS -o /dev/null "http://127.0.0.1:$PORT/api/health"; do
+# Quiet (-s without -S): the first tries come before the panel is listening, and "could not
+# connect" then is expected, not a problem.
+until curl -fs -o /dev/null "http://127.0.0.1:$PORT/api/health"; do
   i=$((i + 1))
   if [ "$i" -ge 20 ] || ! systemctl is-active --quiet homelab-panel; then
     echo "the new binary did not come up; rolling back" >&2
