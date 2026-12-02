@@ -1,12 +1,126 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>releasr</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#222}a{color:#0a58ca}</style></head>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>releasr</title>
+<meta name="description" content="Builds and releases of Jack's projects: play them in your browser or install them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e8a33d'/%3E%3Cpath d='M4 12V4h4.5a2.5 2.5 0 010 5H4m4 0l4 3' stroke='%2314161a' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #111317; --panel: #181b21; --line: #2a2f38; --text: #e6e3dc; --dim: #9a9890;
+    --amber: #e8a33d; --amber-dim: #e8a33d22;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px; background-position: -1px -1px; }
+  body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, transparent 0%, var(--bg) 70%); pointer-events: none; z-index: -1; }
+  main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; position: relative; }
+  header { margin-bottom: 3.5rem; }
+  .mark { font: 600 .8rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--amber); }
+  h1 { font: 700 clamp(2.8rem, 8vw, 5rem)/1 var(--sans); letter-spacing: -.04em; margin: .6rem 0 1rem; }
+  h1 span { color: var(--amber); }
+  .lede { color: var(--dim); max-width: 36rem; font-size: 1.1rem; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.5rem; }
+  article { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  article:hover { border-color: #3a404b; }
+  .shot { display: block; aspect-ratio: 16 / 9; background: #0d0f12; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; display: block; transition: transform .4s ease; }
+  .shot:hover img { transform: scale(1.03); }
+  .term { aspect-ratio: 16 / 9; background: #0b0d10; border-bottom: 1px solid var(--line); padding: 1.2rem 1.4rem; font: .82rem/1.7 var(--mono); color: #b9b6ad; overflow: hidden; }
+  .term .dots { display: flex; gap: .4rem; margin-bottom: 1rem; }
+  .term .dots i { width: .65rem; height: .65rem; border-radius: 50%; background: var(--line); }
+  .term .ok { color: #7cc27c; } .term .p { color: var(--amber); } .term .d { color: #6b6a64; }
+  .body { padding: 1.4rem 1.5rem 1.6rem; display: flex; flex-direction: column; gap: .9rem; flex: 1; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.01em; }
+  .tag { font: .72rem/1 var(--mono); padding: .35rem .55rem; border: 1px solid var(--line); border-radius: 4px; color: var(--dim); white-space: nowrap; }
+  .tag.live { color: var(--amber); border-color: #e8a33d55; background: var(--amber-dim); }
+  p { margin: 0; color: #c9c6bd; }
+  ul.feat { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+  ul.feat li { font-size: .8rem; color: var(--dim); background: #1f232a; border-radius: 4px; padding: .2rem .55rem; }
+  .actions { margin-top: auto; padding-top: .4rem; display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; font-weight: 600; font-size: .95rem; padding: .65rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); color: var(--text); background: transparent; cursor: pointer; font-family: inherit; }
+  .btn.primary { background: var(--amber); color: #16130d; border-color: var(--amber); }
+  .btn:hover { filter: brightness(1.1); border-color: #4a515d; }
+  .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .cmd { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #0b0d10; }
+  .cmd code { flex: 1; font: .78rem/1.5 var(--mono); padding: .7rem .9rem; overflow-x: auto; white-space: nowrap; color: #d8d5cc; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
+  .copy { border: 0; border-left: 1px solid var(--line); background: #1a1d23; color: var(--dim); font: 600 .75rem var(--mono); padding: 0 .9rem; cursor: pointer; }
+  .copy:hover { color: var(--text); }
+  .small { font-size: .85rem; color: var(--dim); }
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--dim); }
+  footer a { color: var(--dim); }
+  footer a:hover { color: var(--text); }
+  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
+</style>
+</head>
 <body>
-<h1>releasr</h1>
-<ul>
-<li><a href="earth-wargame/">earth-wargame</a>: a worldbuilding sandbox, fictional countries on a blank Earth, wars resolved by simulation</li>
-<li><a href="https://github.com/jjackb14/releasr/tree/main/homelab-panel">homelab-panel</a>: a web panel for Proxmox VE updates and files</li>
-</ul>
+<main>
+  <header>
+    <div class="mark">jjackb14 / releasr</div>
+    <h1>releasr<span>.</span></h1>
+    <p class="lede">Finished builds of the things I make. Play them right in your browser, or grab a release and install it.</p>
+  </header>
+
+  <section class="grid" aria-label="Projects">
+    <article>
+      <a class="shot" href="earth-wargame/" aria-label="Play Earth Wargame"><img src="assets/earth-wargame.jpg" alt="Earth Wargame: a world map with terrain, rivers and cities, a top bar of speed controls and an outliner of wars, factions and nations" loading="lazy"></a>
+      <div class="body">
+        <div class="top"><h2>Earth Wargame</h2><span class="tag live">● Plays in your browser</span></div>
+        <p>A worldbuilding sandbox. Invent countries on a blank Earth, paint their borders, then press play and watch wars, revolutions, ideologies and factions rewrite the map.</p>
+        <ul class="feat"><li>~4,900 provinces</li><li>Simulated wars</li><li>Ideologies &amp; factions</li><li>Generated flags</li><li>Saves in your browser</li></ul>
+        <div class="actions">
+          <a class="btn primary" href="earth-wargame/">Play now →</a>
+          <span class="small">No install. Your worlds stay on your device.</span>
+        </div>
+      </div>
+    </article>
+
+    <article>
+      <div class="term" aria-hidden="true">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div><span class="p">root@pve:~#</span> bash -c "$(curl -fsSL …/install.sh)"</div>
+        <div class="d">  homelab-panel installer</div>
+        <div><span class="ok">  ✔</span> Created the panel's container</div>
+        <div><span class="ok">  ✔</span> Added the panel's SSH key to your nodes</div>
+        <div><span class="ok">  ✔</span> Joined your Tailscale network</div>
+        <div><span class="ok">  ✔</span> Panel is up: open the address below</div>
+      </div>
+      <div class="body">
+        <div class="top"><h2>homelab-panel</h2><span class="tag" id="hp-version">Proxmox VE 9</span></div>
+        <p>A web panel for a small Proxmox cluster. See pending updates on every node, container and VM and apply them with a click; browse, upload and move files between nodes.</p>
+        <ul class="feat"><li>One-click updates</li><li>Snapshots first</li><li>File manager</li><li>Optional Tailscale</li><li>Written in Rust</li></ul>
+        <div class="cmd">
+          <code id="hp-cmd">bash -c "$(curl -fsSL https://github.com/jjackb14/releasr/releases/latest/download/install.sh)"</code>
+          <button class="copy" type="button" data-copy="hp-cmd">Copy</button>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/jjackb14/releasr/blob/main/homelab-panel/README.md">Install guide</a>
+          <a class="btn" href="https://github.com/jjackb14/releasr/releases">Releases</a>
+          <span class="small">Paste into a node's shell, as root.</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <footer>
+    <span>Source code lives in private repositories; only builds and installers are published here.</span>
+    <a href="https://github.com/jjackb14/releasr">github.com/jjackb14/releasr</a>
+  </footer>
+</main>
+<script>
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select it'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  });
+  // The newest homelab-panel release; GitHub's API is public for this repo. Quietly keeps the fallback on failure.
+  fetch('https://api.github.com/repos/jjackb14/releasr/releases/latest').then(r => r.ok ? r.json() : null)
+    .then(r => { if (r && /^v\d/.test(r.tag_name)) document.getElementById('hp-version').textContent = r.tag_name + ' · Proxmox VE 9'; }).catch(() => {});
+</script>
 </body>
 </html>
