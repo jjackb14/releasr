@@ -6,6 +6,7 @@ what you need to install or play a project is published here.
 | Project | What it is | Get it |
 | --- | --- | --- |
 | [homelab-panel](homelab-panel/) | A web panel for Proxmox VE updates and files | [Install instructions](homelab-panel/README.md#install) · [Releases](https://github.com/jjackb14/releasr/releases) |
+| [dynasty-ledger](dynasty-ledger/) | A College Football 27 dynasty and Road to Glory tracker that updates itself from your saves (Windows) | [Install instructions](dynasty-ledger/README.md#install) · [Releases](https://github.com/jjackb14/releasr/releases) |
 | earth-wargame | A worldbuilding sandbox: fictional countries on a blank Earth, wars resolved by simulation | [Play in your browser](https://jjackb14.github.io/releasr/earth-wargame/) |
 
 ## How releases are named
