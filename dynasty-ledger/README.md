@@ -15,7 +15,7 @@ Windows only. Not affiliated with EA Sports or the NCAA.
 2. Copy the install command from the newest `dynasty-ledger-v…` release on the [Releases page](https://github.com/jjackb14/releasr/releases) and paste it into PowerShell. It looks like:
 
    ```powershell
-   irm https://github.com/jjackb14/releasr/releases/download/dynasty-ledger-v0.1.0/install.ps1 | iex
+   irm https://github.com/jjackb14/releasr/releases/download/dynasty-ledger-v0.2.0/install.ps1 | iex
    ```
 
 It downloads the release, checks its checksum, installs it to `%LOCALAPPDATA%\DynastyLedger\app`, starts it hidden at every login, and opens http://127.0.0.1:5427.
