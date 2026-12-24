@@ -3,141 +3,253 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>releasr</title>
-<meta name="description" content="Builds and releases of Jack's projects: play them in your browser or install them.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23e8a33d'/%3E%3Cpath d='M4 12V4h4.5a2.5 2.5 0 010 5H4m4 0l4 3' stroke='%2314161a' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+<title>releasr: a map game, a football tracker and a Proxmox panel</title>
+<meta name="description" content="Finished builds, ready to use: play Earth Wargame in your browser, download Dynasty Ledger for Windows, or install homelab-panel on Proxmox VE.">
+<link rel="canonical" href="https://jjackb14.github.io/releasr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="releasr">
+<meta property="og:title" content="releasr: a map game, a football tracker and a Proxmox panel">
+<meta property="og:description" content="Play Earth Wargame in your browser, download Dynasty Ledger for Windows, or install homelab-panel on Proxmox VE.">
+<meta property="og:url" content="https://jjackb14.github.io/releasr/">
+<meta property="og:image" content="https://jjackb14.github.io/releasr/assets/earth-wargame.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:image:alt" content="Earth Wargame's terrain map, with mountain ranges, rivers and small 3D cities">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f5f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1b23" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231c3a4c'/%3E%3Cpath d='M6 13V6.5M6 9c0-2 1.6-3 4.5-2.8' stroke='%23f0cf85' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/eb-garamond-italic-title.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face { font-family: "Instrument Sans"; src: url(assets/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
+  /* Holds only the letters of "Earth Wargame". */
+  @font-face { font-family: "Map Label"; src: url(assets/eb-garamond-italic-title.woff2) format("woff2"); font-style: italic; font-weight: 500; font-display: swap; }
+
   :root {
-    --bg: #111317; --panel: #181b21; --line: #2a2f38; --text: #e6e3dc; --dim: #9a9890;
-    --amber: #e8a33d; --amber-dim: #e8a33d22;
-    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-    --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color-scheme: light dark;
+    --bg: #f1f5f6; --ink: #11232d; --dim: #48606c; --line: #c6d3d8;
+    --slab: #11232d; --slab-ink: #e8f0f3; --slab-line: #11232d;
+    --sea: #1b3546; --sand: #f0cf85; --orange: #f26b1d;
+    --focus: #11232d;
+    --gutter: max(1.25rem, calc((100vw - 75rem) / 2));
+    --out: cubic-bezier(.16, 1, .3, 1);
   }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e1b23; --ink: #e8f0f3; --dim: #9fb3bd; --line: #2b424f; --slab: #060d12; --slab-line: #2b424f; --focus: #e8f0f3; }
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans);
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 48px 48px; background-position: -1px -1px; }
-  body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, transparent 0%, var(--bg) 70%); pointer-events: none; z-index: -1; }
-  main { max-width: 68rem; margin: 0 auto; padding: 5rem 1.5rem 3rem; position: relative; }
-  header { margin-bottom: 3.5rem; }
-  .mark { font: 600 .8rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--amber); }
-  h1 { font: 700 clamp(2.8rem, 8vw, 5rem)/1 var(--sans); letter-spacing: -.04em; margin: .6rem 0 1rem; }
-  h1 span { color: var(--amber); }
-  .lede { color: var(--dim); max-width: 36rem; font-size: 1.1rem; margin: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.5rem; }
-  article { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
-  article:hover { border-color: #3a404b; }
-  .shot { display: block; aspect-ratio: 16 / 9; background: #0d0f12; border-bottom: 1px solid var(--line); overflow: hidden; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; display: block; transition: transform .4s ease; }
-  .shot:hover img { transform: scale(1.03); }
-  .term { aspect-ratio: 16 / 9; background: #0b0d10; border-bottom: 1px solid var(--line); padding: 1.2rem 1.4rem; font: .82rem/1.7 var(--mono); color: #b9b6ad; overflow: hidden; }
-  .term .dots { display: flex; gap: .4rem; margin-bottom: 1rem; }
-  .term .dots i { width: .65rem; height: .65rem; border-radius: 50%; background: var(--line); }
-  .term .ok { color: #7cc27c; } .term .p { color: var(--amber); } .term .d { color: #6b6a64; }
-  .body { padding: 1.4rem 1.5rem 1.6rem; display: flex; flex-direction: column; gap: .9rem; flex: 1; }
-  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-  h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.01em; }
-  .tag { font: .72rem/1 var(--mono); padding: .35rem .55rem; border: 1px solid var(--line); border-radius: 4px; color: var(--dim); white-space: nowrap; }
-  .tag.live { color: var(--amber); border-color: #e8a33d55; background: var(--amber-dim); }
-  p { margin: 0; color: #c9c6bd; }
-  ul.feat { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
-  ul.feat li { font-size: .8rem; color: var(--dim); background: #1f232a; border-radius: 4px; padding: .2rem .55rem; }
-  .actions { margin-top: auto; padding-top: .4rem; display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
-  .btn { display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; font-weight: 600; font-size: .95rem; padding: .65rem 1.1rem; border-radius: 6px; border: 1px solid var(--line); color: var(--text); background: transparent; cursor: pointer; font-family: inherit; }
-  .btn.primary { background: var(--amber); color: #16130d; border-color: var(--amber); }
-  .btn:hover { filter: brightness(1.1); border-color: #4a515d; }
-  .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-  .cmd { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #0b0d10; }
-  .cmd code { flex: 1; font: .78rem/1.5 var(--mono); padding: .7rem .9rem; overflow-x: auto; white-space: nowrap; color: #d8d5cc; scrollbar-width: thin; scrollbar-color: #3a404b transparent; }
-  .copy { border: 0; border-left: 1px solid var(--line); background: #1a1d23; color: var(--dim); font: 600 .75rem var(--mono); padding: 0 .9rem; cursor: pointer; }
-  .copy:hover { color: var(--text); }
-  .small { font-size: .85rem; color: var(--dim); }
-  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--dim); }
-  footer a { color: var(--dim); }
-  footer a:hover { color: var(--text); }
-  @media (prefers-reduced-motion: reduce) { .shot img { transition: none; } }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.55 "Instrument Sans", system-ui, sans-serif; overflow-wrap: break-word; }
+  h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+  h1, h2 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+  img { display: block; }
+
+  .button { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.6rem; border: 0; border-radius: 8px;
+    font: 700 1.125rem/1.2 "Instrument Sans", system-ui, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation; transition: transform .15s var(--out), background-color .15s; }
+  .button:active { transform: scale(.97); }
+  .note { color: var(--dim); font-size: .9375rem; }
+  .links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; padding: 0; list-style: none; font-size: .9375rem; }
+  .links a { display: inline-block; padding: .6rem 0; }
+
+  /* Masthead */
+  .top { display: grid; gap: 1.25rem 4rem; padding: 2rem var(--gutter) 1.75rem; }
+  h1 { font-size: 2rem; line-height: 1.1; font-weight: 700; letter-spacing: -.03em; }
+  .top p { margin-top: .4rem; max-width: 27rem; color: var(--dim); }
+  .index { list-style: none; }
+  .index a { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; padding: .55rem 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .index b { font-weight: 600; }
+  .index span { color: var(--dim); }
+  @media (max-width: 24rem) { .index a { font-size: .9375rem; } }
+  .index a:hover b { text-decoration: underline; }
+
+  /* Earth Wargame: the title is set the way maps letter an ocean. */
+  .game { position: relative; background: var(--sea); color: #f4f1e6; --focus: #fff; }
+  .game img { width: 100%; height: 17rem; object-fit: cover; object-position: 74% 0; }
+  .game .text { padding: 1.5rem var(--gutter) 2.5rem; }
+  .game h2 { font: italic 500 clamp(3.4rem, 16vw, 4.5rem)/.95 "Map Label", Georgia, serif; }
+  /* Each line rises out of its own mask; the padding keeps italic overhangs unclipped. */
+  .game h2 span { display: block; overflow: hidden; padding: .06em .12em .2em; margin: 0 -.12em -.2em; }
+  .game h2 i { display: block; }
+  .game h2 span + span i { margin-left: -.09em; }
+  .game p { margin: 1.6rem 0 1.5rem; max-width: 27rem; }
+  .game .note { margin: .9rem 0 0; color: #c9d6da; }
+  .play { background: var(--sand); color: #1d1a10; }
+  .play:hover { background: #ffe2a1; }
+
+  /* Dynasty Ledger */
+  .app { display: grid; gap: 2.25rem; padding: 3.5rem 0 3.5rem var(--gutter); overflow: hidden; }
+  .app .text { padding-right: var(--gutter); }
+  .app h2 { font-size: clamp(3rem, 6vw, 4.5rem); line-height: .95; font-weight: 700; font-stretch: 75%; letter-spacing: -.01em; }
+  .app .lede { margin: 1rem 0 1.5rem; max-width: 34rem; }
+  .get { background: var(--orange); color: #1d0c02; }
+  .get:hover { background: #ff8a43; }
+  .app .version { margin-top: .75rem; }
+  .points { margin-top: 1.5rem; display: grid; gap: .8rem; max-width: 34rem; }
+  dt, h3 { font-size: 1.0625rem; font-weight: 700; }
+  dd { color: var(--dim); }
+  .app .links { margin-top: 1rem; }
+  /* The window runs off the right edge of the page. */
+  .app img { width: max(100%, 42rem); height: auto; border-radius: 10px 0 0 10px; box-shadow: 0 0 0 1px var(--line); }
+
+  /* homelab-panel */
+  .server { padding: 3.5rem var(--gutter) 3rem; border-top: 1px solid var(--line); }
+  .server h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; font-weight: 600; letter-spacing: -.025em; }
+  .server .lede { margin-top: .75rem; max-width: 42rem; }
+  .command { display: grid; gap: 1rem; margin: 1.75rem 0 .75rem; padding: 1.25rem; border: 1px solid var(--slab-line); border-radius: 8px; background: var(--slab); color: var(--slab-ink); --focus: #fff; }
+  .command code { font: .9375rem/1.6 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; align-self: center; }
+  .copy { background: var(--slab-ink); color: #11232d; min-width: 10.5rem; }
+  .copy:hover { background: #fff; }
+  .facts { display: grid; gap: 1.5rem 3rem; margin: 2rem 0 1.25rem; }
+
+  footer { padding: 1.5rem var(--gutter) 2.5rem; border-top: 1px solid var(--line); }
+  footer p { max-width: 42rem; }
+
+  @media (min-width: 48rem) {
+    .top { grid-template-columns: 1fr minmax(25rem, 1fr); align-items: end; }
+    /* The text sits in the Atlantic. The map is taller than the section so that South America stays out of the way. */
+    .game { min-height: clamp(35rem, 43vw, 48rem); display: grid; align-items: center; overflow: hidden; }
+    .game img { position: absolute; inset: 0; height: 125%; object-position: 38% 0; }
+    .game .text { position: relative; padding-block: 3rem; }
+    .game h2 { font-size: clamp(5rem, 7.4vw, 7.5rem); }
+    .game p { max-width: 24rem; }
+    .command { grid-template-columns: 1fr auto; }
+    .facts { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 64rem) {
+    .app { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 4rem; align-items: center; padding-block: 5rem; }
+    .app .text { padding-right: 0; }
+    .app img { width: max(100%, 52rem); }
+    .server { padding-top: 4.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .game h2 i { animation: rise .65s var(--out) both; }
+    .game h2 span + span i { animation-delay: .06s; }
+    @keyframes rise { from { transform: translateY(115%) rotate(4deg); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } .button:active { transform: none; } }
 </style>
 </head>
 <body>
+<header class="top">
+  <div>
+    <h1 translate="no">releasr</h1>
+    <p>Finished builds of the things I make. Play one in your browser, or install the others.</p>
+  </div>
+  <nav aria-label="Projects">
+    <ul class="index">
+      <li><a href="#earth-wargame"><b translate="no">Earth Wargame</b><span>Game in your browser</span></a></li>
+      <li><a href="#dynasty-ledger"><b translate="no">Dynasty Ledger</b><span>Football app for Windows</span></a></li>
+      <li><a href="#homelab-panel"><b translate="no">homelab-panel</b><span>Panel for Proxmox VE</span></a></li>
+    </ul>
+  </nav>
+</header>
+
 <main>
-  <header>
-    <div class="mark">jjackb14 / releasr</div>
-    <h1>releasr<span>.</span></h1>
-    <p class="lede">Finished builds of the things I make. Play them right in your browser, or grab a release and install it.</p>
-  </header>
-
-  <section class="grid" aria-label="Projects">
-    <article>
-      <a class="shot" href="earth-wargame/" aria-label="Play Earth Wargame"><img src="assets/earth-wargame.jpg" alt="Earth Wargame: South Asia in terrain view, with shaded snow-capped mountain ranges, rivers, and cities drawn as small 3D skylines" loading="lazy"></a>
-      <div class="body">
-        <div class="top"><h2>Earth Wargame</h2><span class="tag live">● Plays in your browser</span></div>
-        <p>A worldbuilding sandbox. Invent countries on a blank Earth, paint their borders, then press play and watch wars, revolutions, ideologies and factions rewrite the map.</p>
-        <ul class="feat"><li>~4,900 provinces</li><li>3D cities &amp; mountains</li><li>Simulated wars</li><li>Ideologies &amp; factions</li><li>Generated flags</li><li>Saves in your browser</li></ul>
-        <div class="actions">
-          <a class="btn primary" href="earth-wargame/">Play now →</a>
-          <span class="small">No install. Your worlds stay on your device.</span>
-        </div>
-      </div>
-    </article>
-
-    <article>
-      <div class="term" aria-hidden="true">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div><span class="p">root@pve:~#</span> bash -c "$(curl -fsSL …/install.sh)"</div>
-        <div class="d">  homelab-panel installer</div>
-        <div><span class="ok">  ✔</span> Created the panel's container</div>
-        <div><span class="ok">  ✔</span> Added the panel's SSH key to your nodes</div>
-        <div><span class="ok">  ✔</span> Joined your Tailscale network</div>
-        <div><span class="ok">  ✔</span> Panel is up: open the address below</div>
-      </div>
-      <div class="body">
-        <div class="top"><h2>homelab-panel</h2><span class="tag" id="hp-version">Proxmox VE 9</span></div>
-        <p>A web panel for a small Proxmox cluster. See pending updates on every node, container and VM and apply them with a click; browse, upload and move files between nodes.</p>
-        <ul class="feat"><li>One-click updates</li><li>Snapshots first</li><li>File manager</li><li>Optional Tailscale</li><li>Written in Rust</li></ul>
-        <div class="cmd">
-          <code id="hp-cmd">bash -c "$(curl -fsSL https://github.com/jjackb14/releasr/releases/latest/download/install.sh)"</code>
-          <button class="copy" type="button" data-copy="hp-cmd">Copy</button>
-        </div>
-        <div class="actions">
-          <a class="btn" href="https://github.com/jjackb14/releasr/blob/main/homelab-panel/README.md">Install guide</a>
-          <a class="btn" href="https://github.com/jjackb14/releasr/releases">Releases</a>
-          <span class="small">Paste into a node's shell, as root.</span>
-        </div>
-      </div>
-    </article>
-    <article>
-      <a class="shot" href="https://github.com/jjackb14/releasr/blob/main/dynasty-ledger/README.md" aria-label="Dynasty Ledger install guide"><img src="assets/dynasty-ledger.jpg" alt="Dynasty Ledger in dark mode: a Road to Glory career's trophy case with a national title and Heisman, a wins-by-season chart, and a card for each season with school logos" loading="lazy"></a>
-      <div class="body">
-        <div class="top"><h2>Dynasty Ledger</h2><span class="tag" id="dl-version">Windows · College Football 27</span></div>
-        <p>A College Football 27 tracker that fills itself in. Play, save, and your Dynasty and Road to Glory careers update on their own: stats, schedules, records, awards, and every season to look back on.</p>
-        <ul class="feat"><li>Reads your saves automatically</li><li>Online Dynasty from screenshots</li><li>Trophy case &amp; season recaps</li><li>Head-to-head records</li><li>Dark mode</li><li>Runs only on your PC</li></ul>
-        <div class="cmd">
-          <code id="dl-cmd">irm https://github.com/jjackb14/releasr/releases/download/dynasty-ledger-v0.2.0/install.ps1 | iex</code>
-          <button class="copy" type="button" data-copy="dl-cmd">Copy</button>
-        </div>
-        <div class="actions">
-          <a class="btn" href="https://github.com/jjackb14/releasr/blob/main/dynasty-ledger/README.md">Install guide</a>
-          <a class="btn" href="https://github.com/jjackb14/releasr/releases/tag/dynasty-ledger-v0.2.0">Release</a>
-          <span class="small">Paste into PowerShell. Needs Node.js 22.</span>
-        </div>
-      </div>
-    </article>
+  <section class="game" id="earth-wargame" aria-labelledby="game-title">
+    <img src="assets/earth-wargame-map.webp" width="2400" height="1200" fetchpriority="high" alt="The game's map: invented countries named Varheim, Pcatlan and the Grachia Empire cover north Africa in bright colors, with mountains, rivers and small 3D cities.">
+    <div class="text">
+      <h2 id="game-title" translate="no"><span><i>Earth </i></span><span><i>Wargame</i></span></h2>
+      <p>A worldbuilding sandbox. Invent countries on a blank Earth and paint their borders. Then press play and watch wars, revolutions, ideologies and factions rewrite the map.</p>
+      <a class="button play" href="earth-wargame/">Play now</a>
+      <p class="note">No install. Your worlds stay on your device.</p>
+    </div>
   </section>
 
-  <footer>
-    <span>Source code lives in private repositories; only builds and installers are published here.</span>
-    <a href="https://github.com/jjackb14/releasr">github.com/jjackb14/releasr</a>
-  </footer>
+  <section class="app" id="dynasty-ledger" aria-labelledby="app-title">
+    <div class="text">
+      <h2 id="app-title" translate="no">Dynasty Ledger</h2>
+      <p class="lede">A College Football 27 tracker that fills itself in. Play, save, and your Dynasty and Road to Glory careers update on their own.</p>
+      <!-- These links work as they are. The script at the end moves them to the newest desktop release. -->
+      <a class="button get" id="dl-get" href="https://github.com/jjackb14/releasr/releases/download/dynasty-ledger-desktop-v0.3.13/dynasty-ledger-0.3.13-setup.exe">Download for Windows</a>
+      <p class="note version">Version <span id="dl-version">0.3.13</span>, <span id="dl-size">33.5</span>&nbsp;MB. Updates itself once installed.</p>
+      <dl class="points">
+        <div><dt>Reads your saves</dt><dd>Stats, schedules, records and awards arrive as soon as the game saves. Your save files are never changed.</dd></div>
+        <div><dt>Follows online dynasties</dt><dd>Press F12 on a final score or the Top 25, and it reads the screenshot.</dd></div>
+        <div><dt>Stays on your PC</dt><dd>No account, and nothing is uploaded.</dd></div>
+      </dl>
+      <ul class="links">
+        <li><a id="dl-notes" href="https://github.com/jjackb14/releasr/releases/tag/dynasty-ledger-desktop-v0.3.13">Release notes</a></li>
+        <li><a id="dl-sum" href="https://github.com/jjackb14/releasr/releases/download/dynasty-ledger-desktop-v0.3.13/dynasty-ledger-0.3.13-setup.exe.sha256">SHA-256 checksum</a></li>
+      </ul>
+    </div>
+    <!-- To change the screenshot, replace assets/dynasty-ledger.jpg, then update width, height and alt here. Any landscape size fits. -->
+    <img src="assets/dynasty-ledger.jpg" width="1400" height="788" loading="lazy" alt="Dynasty Ledger in dark mode: a Road to Glory career's trophy case with a national title and Heisman, a wins-by-season chart, and a card for each season with school logos.">
+  </section>
+
+  <section class="server" id="homelab-panel" aria-labelledby="server-title">
+    <h2 id="server-title" translate="no">homelab-panel</h2>
+    <p class="lede">A web panel for a small Proxmox VE cluster. See what needs updating on every node, container and VM, and move files between nodes. To install it, paste this into a node’s shell as root:</p>
+    <div class="command">
+      <code id="hp-cmd" translate="no">bash -c "$(curl -fsSL https://github.com/<wbr>jjackb14/<wbr>releasr/<wbr>releases/<wbr>latest/<wbr>download/<wbr>install.sh)"</code>
+      <button class="button copy" id="hp-copy" type="button">Copy command</button>
+    </div>
+    <p class="note" id="hp-status" role="status">The installer asks a few questions, then prints the panel’s address.</p>
+    <div class="facts">
+      <div><h3>Updates</h3><p class="note">Update one machine or many with a click and watch it happen live. The panel takes a snapshot first where it can.</p></div>
+      <div><h3>Files</h3><p class="note">Browse the storage on every node, upload and download, and copy or move folders between nodes, with Undo.</p></div>
+      <div><h3>What you need</h3><p class="note">Proxmox VE 9, about 4&nbsp;GB of disk and 512&nbsp;MB of memory. Tailscale is optional, for access away from home.</p></div>
+    </div>
+    <ul class="links">
+      <li><a href="https://github.com/jjackb14/releasr/blob/main/homelab-panel/README.md">Install guide</a></li>
+      <li><a id="hp-notes" href="https://github.com/jjackb14/releasr/releases/latest">Release notes</a></li>
+    </ul>
+  </section>
 </main>
+
+<footer>
+  <p class="note">Source code lives in private repositories; only builds and installers are published here. Dynasty Ledger is not affiliated with EA Sports or the NCAA.</p>
+  <ul class="links">
+    <li><a href="https://github.com/jjackb14/releasr">releasr on GitHub</a></li>
+    <li><a href="https://github.com/jjackb14/releasr/releases">All releases</a></li>
+  </ul>
+</footer>
+
 <script>
-  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent = 'Copied'; }
-    catch { b.textContent = 'Select it'; }
-    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  const $ = id => document.getElementById(id);
+
+  const hint = $('hp-status').textContent;
+  let reset;
+  $('hp-copy').addEventListener('click', async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText($('hp-cmd').textContent);
+      $('hp-copy').textContent = 'Copied';
+      $('hp-status').textContent = 'Copied. Paste it into a node’s shell, as root.';
+    } catch {
+      getSelection().selectAllChildren($('hp-cmd'));
+      $('hp-status').textContent = 'Your browser blocked copying. The command is selected, so copy it from there.';
+    }
+    reset = setTimeout(() => { $('hp-copy').textContent = 'Copy command'; $('hp-status').textContent = hint; }, 4000);
   });
-  // The newest homelab-panel release; GitHub's API is public for this repo. Quietly keeps the fallback on failure.
-  fetch('https://api.github.com/repos/jjackb14/releasr/releases/latest').then(r => r.ok ? r.json() : null)
-    .then(r => { if (r && /^v\d/.test(r.tag_name)) document.getElementById('hp-version').textContent = r.tag_name + ' · Proxmox VE 9'; }).catch(() => {});
+
+  // Look up the newest versions. If GitHub's API doesn't answer, the links in the page still work.
+  const api = path => fetch('https://api.github.com/repos/jjackb14/releasr/releases' + path).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+  // homelab-panel owns this repo's "Latest" release.
+  api('/latest').then(r => { if (/^v\d/.test(r.tag_name)) $('hp-notes').textContent = 'Release notes for ' + r.tag_name; }).catch(() => {});
+
+  // Desktop releases are tagged dynasty-ledger-desktop-vX.Y.Z and are never marked Latest.
+  api('?per_page=100').then(all => {
+    const newest = all.flatMap(r => {
+      const v = !r.draft && !r.prerelease && /^dynasty-ledger-desktop-v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag_name);
+      const setup = v && r.assets.find(a => a.name.endsWith('-setup.exe'));
+      return setup ? [{ r, setup, v: v.slice(1).map(Number) }] : [];
+    }).sort((a, b) => b.v[0] - a.v[0] || b.v[1] - a.v[1] || b.v[2] - a.v[2])[0];
+    if (!newest) return;
+    const sum = newest.r.assets.find(a => a.name === newest.setup.name + '.sha256');
+    $('dl-get').href = newest.setup.browser_download_url;
+    $('dl-notes').href = newest.r.html_url;
+    $('dl-sum').href = sum ? sum.browser_download_url : newest.r.html_url;
+    $('dl-version').textContent = newest.v.join('.');
+    $('dl-size').textContent = (newest.setup.size / 1048576).toFixed(1);
+  }).catch(() => {});
 </script>
 </body>
 </html>
