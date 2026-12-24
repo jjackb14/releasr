@@ -2,7 +2,11 @@
 
 A Windows app for EA Sports College Football 27 that fills itself in. Play, and your Road to Glory and Dynasty careers (stats, schedules, records, awards, recruiting, history) update on their own.
 
+## Install
+
 **[Download the newest version](https://jjackb14.github.io/releasr/#dynasty-ledger)**, run the installer, and play. The app finds your saves folder by itself.
+
+## What it does
 
 - **Automatic from your saves.** Road to Glory and offline Dynasty saves import as soon as the game writes them. Only copies are read; your saves are never changed.
 - **Your season on a field.** Every game drawn in your school's colors. Pick a week for its box score, your national rank, and the scores and top performances around the country.
